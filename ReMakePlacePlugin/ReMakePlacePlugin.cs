@@ -22,6 +22,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using ReMakePlacePlugin.Preview;
 using static ReMakePlacePlugin.Memory;
 using HousingFurniture = Lumina.Excel.Sheets.HousingFurniture;
 using TaskManager = ECommons.Automation.NeoTaskManager.TaskManager;
@@ -78,6 +79,8 @@ public class ReMakePlacePlugin : IDalamudPlugin
 
     private TaskManager TaskManager;
 
+    public PreviewManager PreviewManager { get; private set; } = null;
+
     public ReMakePlacePlugin(IDalamudPluginInterface pi)
     {
         ECommonsMain.Init(pi, this);
@@ -122,6 +125,8 @@ public class ReMakePlacePlugin : IDalamudPlugin
         };
 
         TaskManager = new TaskManager(taskManagerConfig);
+        
+        PreviewManager = new PreviewManager(this);
 
         Svc.Log.Info($"ReMakePlace Plugin v{Assembly.GetExecutingAssembly().GetName().Version} initialized");
     }
@@ -149,6 +154,7 @@ public class ReMakePlacePlugin : IDalamudPlugin
 
     public void Dispose()
     {
+        PreviewManager.Dispose();
         Gui?.Dispose();
 
         Svc.ClientState.TerritoryChanged -= TerritoryChanged;
@@ -1186,11 +1192,16 @@ public class ReMakePlacePlugin : IDalamudPlugin
             return LogPlotError($"无法识别区域: {territoryId}");
 
         var placeName = row.Name.ToString();
+        byte currentPlot = (byte)(mgr->Plot + 1);
+
+        // overflow, implies we're not in a plot.
+        if (currentPlot == 0)
+            return LogPlotError("当前不在地块内！");
 
         if (!Plots.Map.TryGetValue(placeName, out var plotMap))
             return LogPlotError($"缺少区域地图数据: {placeName}");
 
-        var plotKey = mgr->Plot + 1;
+        var plotKey = currentPlot;
         if (!plotMap.TryGetValue(plotKey, out var location))
             return LogPlotError($"未找到地块信息: {placeName} #{plotKey}");
 

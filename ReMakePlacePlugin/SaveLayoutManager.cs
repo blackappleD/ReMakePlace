@@ -76,7 +76,7 @@ public class Furniture : BasicItem
 
         return Color.Empty;
     }
-
+    
     public BasicItem GetMaterial()
     {
         if (properties != null && properties.TryGetValue("material", out var materialObj))
@@ -92,6 +92,16 @@ public class Furniture : BasicItem
         }
 
         return new BasicItem();
+    }
+
+    public bool GetConsumed()
+    {
+        if (properties.TryGetValue("consumed", out object consumedObj))
+        {
+            return (bool)consumedObj;
+        }
+
+        return false;
     }
 
     int ColorDiff(Color c1, Color c2)
@@ -282,6 +292,8 @@ public class SaveLayoutManager
             houseItem.MaterialItemKey = material.itemId;
             houseItem.IsMaterial = true;
         }
+
+        houseItem.IsConsumed = furniture.GetConsumed();
 
         return houseItem;
     }

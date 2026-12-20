@@ -20,6 +20,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
+using ReMakePlacePlugin.Preview;
 using static ReMakePlacePlugin.Gui.UiHelpers;
 using static ReMakePlacePlugin.ReMakePlacePlugin;
 
@@ -549,6 +550,23 @@ public class ConfigurationWindow : Window, IDisposable
         false,
         "选择要打开的文件",
         menuDimensions.X);
+
+        bool allowPreview = PreviewManager.CheckModeForPreview();
+        bool currentlyPreviewing = Plugin.PreviewManager.IsPreviewing;
+        DrawMainMenuButton(currentlyPreviewing ? "停止预览" : "预览", () =>
+        {
+            if (currentlyPreviewing)
+            {
+                Svc.Framework.Run(() => Plugin.PreviewManager.Clear());
+                Plugin.PreviewManager.ToggleRealFurniture(true);
+            }
+            else
+            {
+                Plugin.PreviewManager.PreviewLayout();
+            }
+        }, !currentlyPreviewing && !allowPreview,
+           currentlyPreviewing ? "停止预览布局。" : allowPreview ? "预览布局！" : "必须位于地块内才能预览！",
+           menuDimensions.X);
 
         DrawMainMenuButton("应用布局", () =>
         {
