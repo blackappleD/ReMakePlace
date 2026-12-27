@@ -96,9 +96,14 @@ public class Furniture : BasicItem
 
     public bool GetConsumed()
     {
-        if (properties.TryGetValue("consumed", out object consumedObj))
+        if (properties != null && properties.TryGetValue("consumed", out var consumedObj))
         {
-            return (bool)consumedObj;
+            if (consumedObj is bool consumed)
+                return consumed;
+
+            if (consumedObj is JsonElement consumedJson &&
+                consumedJson.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                return consumedJson.GetBoolean();
         }
 
         return false;

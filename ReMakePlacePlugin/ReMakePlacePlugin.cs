@@ -1196,14 +1196,15 @@ public class ReMakePlacePlugin : IDalamudPlugin
 
         // overflow, implies we're not in a plot.
         if (currentPlot == 0)
-            return LogPlotError("当前不在地块内！");
+        {
+            return LogPlotError("当前不在住宅区地块内！");
+        }
 
         if (!Plots.Map.TryGetValue(placeName, out var plotMap))
             return LogPlotError($"缺少区域地图数据: {placeName}");
 
-        var plotKey = currentPlot;
-        if (!plotMap.TryGetValue(plotKey, out var location))
-            return LogPlotError($"未找到地块信息: {placeName} #{plotKey}");
+        if (!plotMap.TryGetValue(currentPlot, out var location))
+            return LogPlotError($"未找到地块信息: {placeName} #{currentPlot}");
 
         LastPlotLookupError = null;
         PlotLocation = location;

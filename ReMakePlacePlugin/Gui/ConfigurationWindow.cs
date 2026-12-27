@@ -553,7 +553,7 @@ public class ConfigurationWindow : Window, IDisposable
 
         bool allowPreview = PreviewManager.CheckModeForPreview();
         bool currentlyPreviewing = Plugin.PreviewManager.IsPreviewing;
-        DrawMainMenuButton(currentlyPreviewing ? "停止预览" : "预览", () =>
+        DrawMainMenuButton(currentlyPreviewing ? "停止预览" : "预览布局", () =>
         {
             if (currentlyPreviewing)
             {
@@ -565,7 +565,7 @@ public class ConfigurationWindow : Window, IDisposable
                 Plugin.PreviewManager.PreviewLayout();
             }
         }, !currentlyPreviewing && !allowPreview,
-           currentlyPreviewing ? "停止预览布局。" : allowPreview ? "预览布局！" : "必须位于地块内才能预览！",
+           currentlyPreviewing ? "停止预览当前布局。" : allowPreview ? "预览当前布局。" : "请先进入住宅区地块再预览。",
            menuDimensions.X);
 
         DrawMainMenuButton("应用布局", () =>
